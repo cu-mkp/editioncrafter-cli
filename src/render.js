@@ -303,12 +303,14 @@ function parseSurfaces(doc, teiDocumentID) {
       const institution = msDesc.querySelector('institution')?.textContent
       const uri = msDesc.querySelector('idno[type="URI"]')?.textContent
       const idno = msDesc.querySelector('idno:not([type])')?.textContent
+      const permissions = msDesc.querySelector('availability')?.textContent
 
-      if (institution || uri || idno) {
+      if (institution || uri || idno || permissions) {
         surface.metadata = {
           Institution: institution,
           Identifier: idno,
-          URI: uri,
+          Link: uri,
+          Permissions: permissions,
         }
       }
     }

@@ -76,7 +76,11 @@ function populateTables(db) {
       id INTEGER PRIMARY KEY,
       element_id INTEGER REFERENCES elements(id),
       tag_id INTEGER REFERENCES tags(id)
-    );`,
+    );
+    CREATE INDEX IF NOT EXISTS idx_taggings_tag_id ON taggings(tag_id);
+    CREATE INDEX IF NOT EXISTS idx_taggings_element_id ON taggings(element_id);
+    CREATE INDEX IF NOT EXISTS idx_elements_surface_id ON elements(surface_id);
+    CREATE INDEX IF NOT EXISTS idx_surfaces_document_id ON surfaces(document_id);`,
   )
 }
 
@@ -130,6 +134,7 @@ async function parseXml(db, path) {
   const taxonomies = xml.querySelectorAll('taxonomy')
 
   const documentId = parseDocument(db, localID, xml)
+  console.log('document parsed!')
 
   for (const tax of taxonomies) {
     const xmlId = tax.getAttribute('xml:id')
@@ -151,7 +156,9 @@ async function parseXml(db, path) {
     parseTaxonomy(db, tax, id)
   }
   parseSurfaces(db, xml, documentId)
+  console.log('surfaces parsed!')
   parseLayers(db, xml, documentId)
+  console.log('layers parsed!')
 }
 
 function parseDocument(db, localID, xml) {
@@ -196,11 +203,11 @@ function parseDocument(db, localID, xml) {
       const role = agent.querySelector('resp')
       const person = agent.querySelector('name')
 
-      if (!role) {
+      if (!role || !role.getAttribute('sameAs')) {
         console.error(`Document ${localID} has an agent with no defined role. Please add a role for all agents.`)
         continue
       }
-      if (!person) {
+      if (!person || !person.getAttribute('sameAs')) {
         console.error(`Document ${localID} has an agent with no defined name. Please add a name for all agents.`)
         continue
       }
@@ -270,11 +277,6 @@ function parseTaxonomy(db, el, taxonomyId, parentId = null) {
     const childCategories = cat.querySelectorAll(':scope > category')
     const xmlId = cat.getAttribute('xml:id')
     const desc = cat.querySelector('catDesc')
-
-    // if this category has children, skip it
-    if (childCategories.length) {
-      continue
-    }
 
     if (!desc) {
       console.error(`Category ${xmlId} does not have a name (which should be contained in a <catDesc> element) and will be skipped.`)
