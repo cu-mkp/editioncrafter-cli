@@ -146,7 +146,7 @@ function renderTextAnnotationPage(baseURI, canvasID, surface, apIndex) {
 }
 
 // Builds a painting annotation for the `items` array
-function buildItemAnnotation(canvas, surface) {
+function buildItemAnnotation(canvas, surface, profile) {
   const annotation = structuredClone(annotationTemplate)
   const { imageURL, width, height } = surface
 
@@ -164,7 +164,7 @@ function buildItemAnnotation(canvas, surface) {
     annotation.body.service = [{
       id: imageURL,
       type: 'ImageService2',
-      profile: 'http://iiif.io/api/image/2/level2.json',
+      profile: profile || 'http://iiif.io/api/image/2/level2.json',
     }]
   }
 
@@ -225,7 +225,7 @@ function buildTagAnnotations(surface) {
   })
 }
 
-function renderManifest(manifestLabel, baseURI, surfaces, glossaryURL) {
+function renderManifest(manifestLabel, baseURI, surfaces, glossaryURL, profile) {
   const manifest = structuredClone(manifestTemplate)
   manifest.id = `${baseURI}/iiif/manifest.json`
   manifest.label = { en: [manifestLabel] }
@@ -240,7 +240,7 @@ function renderManifest(manifestLabel, baseURI, surfaces, glossaryURL) {
     canvas.label = { none: [label] }
     canvas.items[0].id = `${canvas.id}/annotationpage/0`
 
-    const itemAnnotation = buildItemAnnotation(canvas, surface)
+    const itemAnnotation = buildItemAnnotation(canvas, surface, profile)
 
     canvas.items[0].items.push(itemAnnotation)
 
@@ -377,7 +377,7 @@ function renderResources(doc, htmlDoc) {
 }
 
 export function renderTEIDocument(xml, options) {
-  const { baseUrl, teiDocumentID } = options
+  const { baseUrl, teiDocumentID, profile } = options
   const doc = new JSDOM(xml, { contentType: 'text/xml' }).window.document
 
   const status = validateTEIDoc(doc)
@@ -401,7 +401,7 @@ export function renderTEIDocument(xml, options) {
   const documentURL = `${baseUrl}${baseUrl !== '/' ? '/' : ''}${teiDocumentID}`
   // TODO temporary hardcode
   const glossaryURL = 'https://cu-mkp.github.io/editioncrafter-data/fr640_3r-3v-example/glossary.json'
-  const manifest = renderManifest(teiDocumentID, documentURL, surfaces, glossaryURL)
+  const manifest = renderManifest(teiDocumentID, documentURL, surfaces, glossaryURL, profile)
 
   return {
     id: teiDocumentID,

@@ -33,6 +33,11 @@ const optionInfo = [
     long: '--base-url',
     key: 'baseUrl',
   },
+  {
+    abbrev: '-p',
+    long: '--profile',
+    key: 'profile',
+  },
 ]
 
 export function parseOptions(args, requiredArgs) {
@@ -45,6 +50,7 @@ export function parseOptions(args, requiredArgs) {
     inputPath: null,
     inputFolder: null,
     baseUrl: null,
+    profile: null,
     mode,
   }
 
