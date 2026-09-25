@@ -71,6 +71,8 @@ editioncrafter process -i <tei_file> -o <output_path> -u <base_url>
 ```
 This will create all of the artifacts that EditionCrafter needs in order to display your document on the web, and place them in the specified `<output_path>` folder. The `<base_url>` parameter should be the URL at which you intend to host these artifacts.
 
+You can also optionally specific a IIIF image service profile by passing it as, for example, `--profile level0` or `-p level0`. If this option is not specified, it will default to the value `http://iiif.io/api/image/2/level2.json`. Use this option if you want to bypass that default, for example if you are serving static level 0 compliant IIIF artifacts.
+
 ### `database`
 
 Process one or more TEI documents into a SQLite file containing a directory of categories and tags. This can be used with the Record List component from the EditionCrafter viewer package, or it can be browsed directly with a SQLite viewer.
