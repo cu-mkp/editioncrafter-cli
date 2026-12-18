@@ -248,6 +248,11 @@ function renderManifest(manifestLabel, baseURI, surfaces, glossaryURL) {
     const annotationPage = renderTextAnnotationPage(baseURI, canvas.id, surface, 1)
     if (annotationPage)
       canvas.annotations.push(annotationPage)
+
+    if (surface.metadata) {
+      canvas.metadata = surface.metadata
+    }
+
     manifest.items.push(canvas)
   }
 
@@ -274,6 +279,7 @@ function parseSurfaces(doc, teiDocumentID) {
   const textEls = doc.getElementsByTagName('text')
   const sourceDocEls = doc.getElementsByTagName('sourceDoc')
   const surfaceEls = facsEl.getElementsByTagName('surface')
+  const sourceDescEl = doc.querySelector('sourceDesc')
 
   // parse invididual surfaces and partials
   const surfaces = {}
@@ -286,11 +292,28 @@ function parseSurfaces(doc, teiDocumentID) {
     const width = Number.parseInt(surfaceEl.getAttribute('lrx'))
     const height = Number.parseInt(surfaceEl.getAttribute('lry'))
     const mimeType = graphicEl.getAttribute('mimeType')
+    const msDesc = sourceDescEl ? sourceDescEl.querySelector(`msDesc[ref="#${id}"]`) : null
     const surface = { id, label, imageURL, width, height, mimeType }
     const textXMLs = generateTextPartials(id, teiDocumentID, textEls, 'text')
     const sourceDocXMLs = generateTextPartials(id, teiDocumentID, sourceDocEls, 'sourceDoc')
     surface.xmls = { ...textXMLs, ...sourceDocXMLs }
     surface.htmls = generateWebPartials(surface.xmls)
+
+    if (msDesc) {
+      const institution = msDesc.querySelector('institution')?.textContent
+      const uri = msDesc.querySelector('idno[type="URI"]')?.textContent
+      const idno = msDesc.querySelector('idno:not([type])')?.textContent
+      const permissions = msDesc.querySelector('availability')?.textContent
+
+      if (institution || uri || idno || permissions) {
+        surface.metadata = {
+          Institution: institution,
+          Identifier: idno,
+          Link: uri,
+          Permissions: permissions,
+        }
+      }
+    }
 
     const zoneEls = surfaceEl.getElementsByTagName('zone')
     if (zoneEls.length > 0) {
